@@ -302,5 +302,128 @@ const old=load(KEY,null);if(old&&old.height&&old.weight)render(old,firstPrefs);
 })();
 
 </script>
+<style id="trainingStyles">
+.training-shell{margin:20px 0 22px}.training-shell .train-header{background:linear-gradient(135deg,#e8f4e6,#f7f9f2);border:1px solid #d9e9d8;border-radius:22px;padding:23px;margin-bottom:13px}.training-shell h2{font-size:21px;line-height:1.4;margin:4px 0 6px}.training-shell h3{font-size:14px;margin:0 0 6px}.train-header p{margin:0;color:#587364;font-size:13px}.train-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.train-meta span{background:#fff;border:1px solid #d6e6d6;border-radius:11px;padding:9px 12px;color:#315f44;font-size:12px;font-weight:750}.train-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.train-step{border:1px solid #e1eae0;background:#fff;border-radius:17px;padding:17px;min-width:0}.train-step .step-head{display:flex;align-items:flex-start;gap:9px}.train-step .step-index{display:grid;place-items:center;border-radius:10px;background:#e4f1e2;color:#2d7750;width:29px;height:29px;font-weight:850;flex:none}.train-step p{font-size:12px;color:#5c7467;margin:6px 0 0}.train-step .dose{display:inline-block;color:#215e40;background:#e9f5e7;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:750;margin:10px 0 4px}.train-step ol{padding-left:18px;color:#45685a;font-size:12px;margin:9px 0}.train-step li{margin:3px 0}.train-step .cue{background:#f4f8f1;padding:9px;border-radius:10px;font-size:11px;color:#486452;margin:8px 0}.train-step .swap{font-size:11px;color:#698173;margin-top:6px}.train-sub{font-size:12px;color:#6e8176;margin:0 0 16px}.train-box{background:#fff;border:1px solid #e3ebe3;border-radius:20px;padding:22px;margin-top:13px}.train-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.train-day{background:#f8fbf7;border:1px solid #e3ebe1;border-radius:12px;padding:10px 7px;min-height:110px}.train-day b{display:block;font-size:11px;color:#2f7952}.train-day strong{display:block;font-size:12px;margin-top:5px}.train-day p{font-size:11px;color:#647b6c;margin:5px 0 0;line-height:1.5}.train-day.is-strength{background:#e9f5e7;border-color:#cce6cd}.video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.video-card{display:flex;flex-direction:column;gap:9px;border:1px solid #e2eae4;border-radius:15px;padding:15px;background:#fcfdfb}.video-card b{font-size:13px;line-height:1.5}.video-card p{font-size:12px;color:#5c7567;margin:0}.video-card small{font-size:11px;color:#6e8b78}.video-card a{display:inline-flex;align-items:center;justify-content:center;background:#e4f0e3;border-radius:10px;padding:10px;color:#20593c;text-decoration:none;font-weight:800;margin-top:auto;font-size:12px;min-height:41px}.video-card a:focus-visible{outline:3px solid #70bd92}.train-notice{padding:14px 16px;border:1px solid #e3e9d7;background:#f9fbf3;border-radius:13px;margin-top:13px;color:#566e5f;font-size:12px}.train-notice.urgent{background:#fff4e9;border-color:#eed4b5;color:#84553a}.training-select{margin-top:16px}.training-select select{width:100%;max-width:420px;border:1px solid #dbe5dc;background:#fbfdfb;border-radius:13px;min-height:48px;padding:12px;color:#183c32}.training-select label{display:block;font-size:12px;font-weight:800;color:#536d61;margin-bottom:7px}.train-safety{font-size:12px;color:#5f7869;padding:12px;background:#f7fbf6;border-radius:11px;margin-bottom:14px}.train-low-med{padding:19px;border:1px solid #efd6bb;background:#fff8f0;border-radius:16px;font-size:13px;color:#79583f}.train-low-med p{margin:7px 0}.train-low-med li{margin:5px 0}.train-education{font-size:12px;color:#657d6a;margin-top:10px}.train-link{word-break:break-word}@media(max-width:750px){.train-grid,.video-grid{grid-template-columns:1fr}.train-week{grid-template-columns:repeat(2,minmax(0,1fr))}.train-day{min-height:87px}.train-box{padding:17px}.train-header{padding:18px!important}.train-step{padding:15px}}
+</style>
+<script id="trainingPlanner">
+(()=>{'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const FORMKEY='kurashi-fit-profile-v1',PREFKEY='kurashi-fit-preferences-v2',LEVELKEY='kurashi-fit-training-level-v3';
+const form=$('#profileForm'), output=$('#results'), pref=$('#shapePrefs');
+if(!form||!output||!pref)return;
+const exercisePreference=document.createElement('div'); exercisePreference.className='training-select';
+exercisePreference.innerHTML=`<label for="exerciseLevel">希望する運動の強さ</label><select id="exerciseLevel"><option value="gentle">やさしめ（1回5分ほど）</option><option value="beginner" selected>初心者向け（1回8〜12分ほど）</option><option value="regular">慣れた方向け（1回15〜20分ほど）</option></select><p class="mini-note">普段の運動量が少ない場合は、自動的にやさしい内容へ調整します。持病がある場合は先に医師の許可を確認してください。</p>`;
+pref.appendChild(exercisePreference);$('#exerciseLevel').value=read(LEVELKEY,'beginner');
+const examples={
+whole:[
+{title:'椅子からの立ち座り',muscle:'太もも・お尻',steps:['安定した椅子に浅く座り、足を腰幅に開く','軽く前に体重を移して立ち、ゆっくり座る','息を止めず、動作中はひざを内側に入れない'],times:'6〜10回',cue:'反動を使わず、立つ時に息を吐く。',easy:'手で椅子を支え、立つ回数を半分にする'},
+{title:'壁を使った腕立て',muscle:'胸・二の腕',steps:['壁から足を一歩離し、壁に両手をつく','ひじをゆっくり曲げて胸を壁に近づける','息を吐きながら押して戻る'],times:'6〜10回',cue:'腰を反らさず、顔を壁へ突き出さない。',easy:'壁に近づき、ひじを少しだけ曲げる'},
+{title:'その場で足踏み',muscle:'脚・全身の活動',steps:['転ばない位置で立ち、必要なら壁を持つ','左右の足を無理のない高さに交互に上げる','会話できる強さで呼吸を続ける'],times:'30〜60秒',cue:'息が上がり過ぎる前に止める。',easy:'椅子に座って足踏みする'}],
+belly:[
+{title:'立ったまま体幹を意識',muscle:'お腹の深い筋肉',steps:['両足を腰幅にして立つ、または座る','息を吐くときに下腹部へ軽く力を入れる','5秒ほど呼吸を止めずに保って緩める'],times:'5秒×5回',cue:'お腹を強くへこませず、普通に呼吸できる強さで。',easy:'座って肩の力を抜いた呼吸だけにする'},
+{title:'仰向けのかかと滑らせ',muscle:'下腹部・骨盤まわり',steps:['仰向けでひざを立てる','片方のかかとを床に沿ってゆっくり遠くへ滑らせる','腰の痛くない範囲で元へ戻して交互に行う'],times:'左右各5〜8回',cue:'腰が反る・痛む場合は動く幅を小さく。',easy:'片脚だけ短く動かす'},
+{title:'骨盤の小さな前後運動',muscle:'骨盤と体幹の協調',steps:['仰向けに寝て両ひざを立てる','息を吐きながら腰を床へ軽く近づける','息を吸って自然な姿勢に戻す'],times:'6〜8回',cue:'反動や強い腹圧をかけない。',easy:'動かさず腹式呼吸に替える'}],
+lowerBelly:[
+{title:'骨盤をゆっくり傾ける',muscle:'下腹部・骨盤まわり',steps:['床に仰向けになり両ひざを曲げる','息を吐きながら骨盤を少し丸めて腰を床に近づける','2秒で戻し、痛みのない範囲で繰り返す'],times:'6〜10回',cue:'腰を持ち上げ過ぎない。',easy:'動かす幅を小さくする'},
+{title:'かかとを床で滑らせる',muscle:'下腹部を支える筋肉',steps:['仰向けでひざを立てる','片脚ずつかかとを床に沿わせながら伸ばす','腰が反る前に止め、元に戻す'],times:'左右各5〜8回',cue:'首に力を入れずゆっくり行う。',easy:'伸ばす距離を短くする'},
+{title:'椅子で背すじを整える',muscle:'お腹・背中の安定',steps:['椅子に深く座り両足を床につける','頭を天井へ伸ばすイメージで上体を起こす','自然な呼吸を続けたまま元に戻す'],times:'10秒×3回',cue:'背中を反り過ぎない。',easy:'背もたれを使う'}],
+arm:[
+{title:'壁腕立て',muscle:'二の腕・胸',steps:['壁に両手を肩幅で置く','体を一直線に保ち、ひじをゆっくり曲げる','壁を押して戻るときに息を吐く'],times:'6〜10回',cue:'ひじを外へ開き過ぎない。',easy:'壁へ近づき、曲げる幅を減らす'},
+{title:'肩甲骨を寄せる',muscle:'肩の後ろ・背中',steps:['椅子に座るか楽に立つ','両ひじを体の横で軽く後ろに引く','肩甲骨を寄せて2秒保ち、戻す'],times:'8〜10回',cue:'肩をすくめず首を長く保つ。',easy:'腕を下ろしたまま肩だけ動かす'},
+{title:'両手で軽く押し合う',muscle:'腕・胸まわり',steps:['胸の前で手のひらを合わせる','息を吐きながら軽く5秒押し合う','力を抜いて休む'],times:'5秒×4回',cue:'全力で押さない、息を止めない。',easy:'手を添える程度にする'}],
+thigh:[
+{title:'椅子の立ち座り',muscle:'太もも前・お尻',steps:['滑らない椅子に座り、足裏を床につける','ひざをつま先と同じ方向へ向けて立つ','ゆっくり椅子に腰を下ろす'],times:'6〜10回',cue:'ひざや腰に痛みが出たら中止。',easy:'肘掛けを使い2〜4回だけ行う'},
+{title:'横へ小さくステップ',muscle:'太もも・お尻の横',steps:['安全な場所で立ち、必要なら壁につかまる','右へ一歩、左足を寄せる','左へ一歩、右足を寄せる'],times:'左右各6〜8歩',cue:'つま先とひざは同じ方向。',easy:'歩幅を半分にする'},
+{title:'支えありミニスクワット',muscle:'太もも・お尻',steps:['机や手すりに軽く手を添える','お尻を少し後ろに引き、ひざを浅く曲げる','ゆっくり伸ばして立つ'],times:'5〜8回',cue:'深くしゃがむ必要はありません。',easy:'椅子への立ち座りに替える'}],
+hip:[
+{title:'お尻を少し持ち上げる',muscle:'お尻・太もも裏',steps:['仰向けに寝て両ひざを立てる','息を吐きながらお尻を少し上げる','腰を反らさずゆっくり下ろす'],times:'6〜10回',cue:'腰ではなくお尻に力が入る範囲で。',easy:'お尻の筋肉を軽く締めるだけにする'},
+{title:'支えあり脚の後ろ引き',muscle:'お尻の後ろ側',steps:['安定した椅子をつかんで立つ','ひざを伸ばしたまま片足を少し後ろへ動かす','上体を反らさず戻して反対側も行う'],times:'左右各6〜8回',cue:'体を前後に揺らさない。',easy:'足を数cm動かすだけにする'},
+{title:'椅子でゆっくり立ち座り',muscle:'お尻・太もも',steps:['足を腰幅にし安定した椅子に座る','上体を軽く前へ傾けて立つ','3秒ほどかけて座る'],times:'6〜10回',cue:'動く速さより安定感を大切に。',easy:'手をついて少ない回数で行う'}],
+calf:[
+{title:'手すりでかかと上げ',muscle:'ふくらはぎ',steps:['安定した台や手すりにつかまる','両足のかかとをゆっくり持ち上げる','2秒ほどかけて下ろす'],times:'8〜12回',cue:'足首を外側へ倒さない。',easy:'椅子に座ったままかかと上げ'},
+{title:'足首を上下に動かす',muscle:'足首・ふくらはぎ',steps:['椅子に座り片足を床から少し浮かせる','つま先をゆっくり上げ下げする','反対も同じように動かす'],times:'左右各10回',cue:'むくみが急に出た場合は中止して相談。',easy:'足を床につけたまま行う'},
+{title:'短い平地の歩行',muscle:'ふくらはぎ・脚',steps:['段差の少ない安全な場所を選ぶ','無理のない速度で歩く','疲れる前に立ち止まって休む'],times:'3〜5分',cue:'足の痛みや息切れがあれば中止。',easy:'室内を少し移動するだけにする'}],
+back:[
+{title:'肩甲骨を寄せる',muscle:'背中上部',steps:['楽に座り背すじを伸ばす','両ひじを体の横で後ろに引く','肩をすくめず2秒保って戻す'],times:'8〜10回',cue:'首の痛みが出る手前で止める。',easy:'ひじを動かす幅を小さくする'},
+{title:'壁に沿って腕を上げる',muscle:'肩・背中の動き',steps:['壁に背中を近づける','ひじを少し曲げて腕を無理なく上げる','肩が痛くない所で止め、ゆっくり下ろす'],times:'5〜8回',cue:'腰を反らしてまで腕を上げない。',easy:'壁なしで腕を胸の高さまで上げる'},
+{title:'胸の前をやさしく開く',muscle:'胸・肩まわり',steps:['両腕を体の横に置いて楽に立つ','肩を後ろにゆっくり回す','肩の力を抜きながら元に戻す'],times:'5回',cue:'痛みがあるほど引っ張らない。',easy:'肩を上下にゆっくり動かす'}],
+face:[
+{title:'首と肩の力を抜く',muscle:'首・肩まわりの姿勢',steps:['椅子に楽に座って肩をすくめる','息を吐きながらゆっくり下ろす','首を無理に反らさず自然な姿勢に戻す'],times:'5〜8回',cue:'顔だけを細くする効果は保証されません。',easy:'呼吸に合わせ肩の力を抜くだけにする'},
+{title:'画面を見る姿勢を変える',muscle:'首・肩の負担軽減',steps:['スマホを顔の高さへ近づける','あごを少し引いて視線を正面に戻す','20〜30分ごとに姿勢を変える'],times:'5〜10秒×3回',cue:'むくみの原因は脂肪とは限りません。',easy:'画面の位置を少し高くする'},
+{title:'肩甲骨をやさしく動かす',muscle:'背中・肩まわり',steps:['肩をすくめず背すじを整える','肩甲骨を軽く寄せて離す','ゆっくり自然な呼吸を続ける'],times:'6〜8回',cue:'強い顔マッサージは不要です。',easy:'座って肩を回すだけにする'}],
+posture:[
+{title:'壁で姿勢を確認',muscle:'体幹・背中',steps:['壁に背中を向けて自然に立つ','背中と後頭部を無理なく壁へ近づける','呼吸できる姿勢で10秒保ち離れる'],times:'10秒×3回',cue:'頭を無理に壁へ押さない。',easy:'椅子に座って姿勢を整える'},
+{title:'肩甲骨を寄せて戻す',muscle:'背中・肩',steps:['両肩の力を抜いて立つ','ひじを少し後ろに引く','2秒保ち、ゆっくり元に戻す'],times:'8〜10回',cue:'胸を張りすぎて腰を反らさない。',easy:'肩の力を抜いて数回行う'},
+{title:'椅子からゆっくり立つ',muscle:'姿勢を支える脚・お尻',steps:['安定した椅子からゆっくり立つ','前を向いて背すじを無理なく起こす','ゆっくり座って動きを終える'],times:'5〜8回',cue:'ふらつく場合は支えを使う。',easy:'座ったまま背すじを整える'}]
+};
+const youtube={
+full:{title:'【9分筋トレ有酸素】全身引き締め',author:'Marina Takewaki（竹脇まりな）',duration:'9分',id:'5szFLnCg8WI',note:'全身を動かしたい方向け。慣れていない方は一部だけ行いましょう。'},
+wholeStretch:{title:'【2026年決定版】ガチガチな体をほぐす9分ストレッチ',author:'オガトレ',duration:'9分',id:'q8jr0KhoML4',note:'筋トレ以外の日や運動前の動きの参考に。'},
+abd:{title:'【毎日3分】お腹を鍛えるトレーニング',author:'Marina Takewaki（竹脇まりな）',duration:'3分',id:'yteXy-1pQ_8',note:'腹筋を動かす動画。きつい動きは飛ばして構いません。'},
+abd2:{title:'【3分腹筋】お腹の筋肉を使う短時間メニュー',author:'Marina Takewaki（竹脇まりな）',duration:'3分',id:'mnq6LC5Yb4M',note:'慣れてきた方向け。腹筋運動＝その部分の脂肪減少ではありません。'},
+arms:{title:'【3分座ったまま】二の腕と背中の運動',author:'Marina Takewaki（竹脇まりな）',duration:'3分',id:'jnhzbGtJvng',note:'立って行うのが難しい日も選びやすいメニュー。'},
+arms2:{title:'【3分座ったまま】背中と二の腕を動かす',author:'Marina Takewaki（竹脇まりな）',duration:'3分',id:'Z_xmitsMTHQ',note:'肩甲骨まわりを動かす参考動画。'},
+legs:{title:'【5分】立ったまま内ももとお尻を鍛える',author:'Marina Takewaki（竹脇まりな）',duration:'5分',id:'uGiLD3NFv8Y',note:'脚全体を使う運動。ひざの痛みがあれば中止。'},
+squat:{title:'【1分スクワット】初心者向け脚とお尻の運動',author:'Marina Takewaki（竹脇まりな）',duration:'約2分',id:'uSiL_-nXZTw',note:'椅子の立ち座りに置き換えても構いません。'},
+hip:{title:'【3分ヒップアップ】お尻を鍛える運動',author:'Marina Takewaki（竹脇まりな）',duration:'3分',id:'i3pYjtUAWKM',note:'お尻を意識する練習。負荷は自分の体力に合わせて。'},
+calf:{title:'【8分】ふくらはぎをやさしくほぐす',author:'オガトレ',duration:'8分',id:'9NRgCx4lb0Q',note:'疲れを感じる時のストレッチ参考。急な片側のむくみには使わないでください。'},
+night:{title:'【9分】寝る前のやさしいストレッチ',author:'オガトレ',duration:'9分',id:'09C7ti0xY4k',note:'休息日や体をほぐしたい日に。'}
+};
+const videoPicks={whole:['full','wholeStretch','night'],belly:['abd','abd2','night'],lowerBelly:['abd','abd2','night'],arm:['arms','arms2','night'],thigh:['legs','squat','wholeStretch'],hip:['hip','legs','night'],calf:['calf','night','wholeStretch'],back:['arms','arms2','night'],face:['night','arms2','wholeStretch'],posture:['arms2','wholeStretch','night']};
+const areaNames={whole:'全身',belly:'お腹・ウエスト',lowerBelly:'下腹部',arm:'二の腕',thigh:'太もも',hip:'お尻',calf:'ふくらはぎ',back:'背中・肩',face:'顔まわり・姿勢',posture:'姿勢・全体'};
+function addWorkout(){
+ const p=read(FORMKEY,null),prefs=read(PREFKEY,null),target=$('#results');
+ if(!p||!prefs||!target||!$('#resultSection'))return;
+ target.querySelector('.training-shell')?.remove();
+ const age=Number(p.age),height=Number(p.height)/100,weight=Number(p.weight),goal=Number(p.goal)||0;
+ if(!Number.isFinite(age)||!Number.isFinite(height)||height<1.2||!Number.isFinite(weight)||weight<25)return;
+ const bmi=weight/height**2,minor=age<18;
+ const health=Array.isArray(p.health)?p.health:[];
+ const medical=health.some(x=>['heart','meds','pregnant','restriction'].includes(x));
+ const shape=prefs.shapeMode||'shape',doLose=(shape==='lose'||shape==='both')&&goal>0;
+ const targetBmi=(weight-goal)/height**2;
+ const minBmi=age>=65?21.5:age>=50?20:18.5;
+ const lowBody=bmi<18.5,lowTarget=doLose&&targetBmi<minBmi;
+ const risky=medical||minor;
+ const area=examples[prefs.focusArea]?prefs.focusArea:'whole',areaLabel=areaNames[area];
+ const requested=$('#exerciseLevel')?.value||read(LEVELKEY,'beginner');
+ const sedentary=p.active==='none'||Number(p.walk)<=10;
+ const effort=risky?'watch':lowBody||lowTarget||age>=65||sedentary?'gentle':requested;
+ const sets=effort==='regular'?2:1,rest=effort==='regular'?'45〜90秒':'60〜90秒';
+ const session=effort==='gentle'?'5〜8分':effort==='regular'?'15〜20分':'8〜12分';
+ const sessions=effort==='regular'?'週2〜3回':'週2回';
+ const cards=examples[area];
+ let intro=shape==='shape'||shape==='maintain'?'体重を減らすことを目的とせず、筋力と姿勢を整えます。':'気になる部位の筋力と体の使い方を整えます。';
+ if(lowBody||lowTarget)intro='体重を減らすための運動ではなく、体調を守りながら筋力や姿勢を整える考え方を紹介します。';
+ if(prefs.focusReason==='puffy')intro='むくみと脂肪は別です。急なむくみ・腫れは運動で対処せず医療者へ相談してください。';
+ const big=document.createElement('div');big.className='training-shell'; big.id='trainingDetail';
+ const videoList=(videoPicks[area]||videoPicks.whole).map(key=>youtube[key]);
+ const videoHtml=videoList.map(v=>`<article class="video-card"><small>動画｜${safe(v.author)}・${safe(v.duration)}</small><b>${safe(v.title)}</b><p>${safe(v.note)}</p><a class="train-link" href="https://www.youtube.com/watch?v=${encodeURIComponent(v.id)}" target="_blank" rel="noopener noreferrer" aria-label="${safe(v.title)}をYouTubeで開く">YouTubeで動画を見る ↗</a></article>`).join('');
+ let main='';
+ if(risky){
+  const reason=minor?'18歳未満の方は成長に合わせた運動内容が必要です。': '心臓・呼吸器の病気、治療や運動制限、妊娠・授乳中などの項目が選ばれています。';
+  main=`<div class="train-box"><h3>運動の前に確認すること</h3><div class="train-low-med"><strong>回数や時間を自己判断で増やさないでください。</strong><p>${safe(reason)} このデモは具体的な新しい運動量・強度を指定しません。</p><ol><li>医師などに行ってよい運動・避けたい動作を確認する</li><li>1回の時間・回数・中止の目安を決めてもらう</li><li>許可された範囲でゆっくり始め、症状があればやめる</li></ol></div><p class="train-education">下の動画は内容を確認するための参考資料です。医師の許可なく同じ動作を行うことをすすめるものではありません。</p></div>`;
+ } else {
+  const dosage=effort==='regular'?'各種目を基本2セット。回数はフォームが崩れないところで止めます。':effort==='gentle'?'まずは各種目1セット・少ない回数から。疲れたら途中で終えて構いません。':'各種目1セットから。楽になってきたら回数を少し増やします。';
+  const cardsHtml=cards.map((v,i)=>`<article class="train-step"><div class="step-head"><span class="step-index">${i+1}</span><div><h3>${safe(v.title)}</h3><p>主に使う場所：${safe(v.muscle)}</p></div></div><span class="dose">目安 ${safe(v.times)} × ${sets}セット</span><ol>${v.steps.map(s=>`<li>${safe(s)}</li>`).join('')}</ol><div class="cue"><b>コツ：</b>${safe(v.cue)}</div><p class="swap"><b>難しいとき：</b>${safe(v.easy)}</p></article>`).join('');
+  const week=[['月','トレーニング','準備→3種目→整理',true],['火','軽く動く','普段の散歩・活動を続ける',false],['水','休養・姿勢','ゆったりストレッチ',false],['木','トレーニング','月曜と同じ運動を軽めに',true],['金','軽く動く','座りっぱなしを区切る',false],['土',effort==='regular'?'余裕があれば運動':'好きな活動','疲れがなければ軽めに',false],['日','休息','体調を振り返る',false]];
+  const weekHtml=week.map(([day,title,desc,strength])=>`<div class="train-day ${strength?'is-strength':''}"><b>${day}曜日</b><strong>${safe(title)}</strong><p>${safe(desc)}</p></div>`).join('');
+  const localNote=area==='face'?'顔だけの脂肪を運動で落とす方法は確立していません。姿勢や首・肩の負担を中心に考えます。': '選んだ部位の筋肉は鍛えられますが、その部位の脂肪だけを狙って減らす「部分やせ」は保証されません。';
+  main=`<div class="train-box"><h3>${safe(areaLabel)}向け・具体的なトレーニング</h3><p class="train-sub">${safe(dosage)} 道具は基本不要。安定した椅子か壁があれば行えます。</p><div class="train-safety">最初の2〜3分は軽い足踏みや関節をゆっくり動かして準備し、下の種目を順に行います。各種目の間は${safe(rest)}休み、最後は2分ほどゆっくり動いて終えましょう。息を止めず、痛みのない範囲で行います。</div><div class="train-grid">${cardsHtml}</div><div class="train-notice">${safe(localNote)}${lowBody||lowTarget?'　現在または希望の減量後に低体重の可能性があるため、消費カロリーを増やすことではなく、無理のない筋力維持を重視してください。':''}</div></div><div class="train-box"><h3>1週間のトレーニング予定</h3><p class="train-sub">筋トレの日は間隔をあけ、同じ部位を毎日追い込まない方針です。</p><div class="train-week">${weekHtml}</div><p class="train-education">2週間ほど慣れてから、負担がなければ少しずつ増やします。回数より正しい動きを優先してください。</p></div>`;
+ }
+ const note=lowBody||lowTarget?'体重が低くなりすぎる場合があります。動画内の「やせる」「脂肪燃焼」などの目標に合わせて追い込まないでください。': '動画タイトル中の「やせる」は作者の表現であり、その部位だけの脂肪減少を保証しません。';
+ big.innerHTML=`<div class="train-header"><p class="kicker">YOUR DETAILED WORKOUT</p><h2>${safe(areaLabel)}をどう鍛える？</h2><p>${safe(intro)}</p><div class="train-meta"><span>運動の目安：${risky?'医療者と相談':session}</span><span>頻度：${risky?'許可された範囲':sessions}</span><span>強さ：${risky?'個別判断が必要':effort==='gentle'?'やさしめ':effort==='regular'?'慣れた人向け':'初心者向け'}</span></div></div>${main}<div class="train-box"><h3>あなたにおすすめの運動・美容系YouTube</h3><p class="train-sub">${safe(areaLabel)}に近い内容を選びました。外部の動画をYouTubeで開きます。</p><div class="video-grid">${videoHtml}</div><div class="train-notice ${lowBody||lowTarget||risky?'urgent':''}">${safe(note)}${risky?' 医療者に確認するまで動画は視聴のみにしてください。':''}</div></div><div class="train-notice urgent"><b>中止の目安：</b>胸の痛み・強い息苦しさ・めまい・失神しそうな感じ・いつもと違う強い痛みがあれば運動を中止してください。強い症状や急な症状はすぐに医療機関へ相談してください。<br><span class="train-education">運動や食事の内容は一般的な参考情報です。症状・持病・治療によって適切な運動は異なります。</span></div>`;
+ const stats=target.querySelector('.statrow');
+ if(stats)stats.after(big);else target.append(big);
+}
+form.addEventListener('submit',()=>{save(LEVELKEY,$('#exerciseLevel').value);addWorkout()});
+$('#exerciseLevel').addEventListener('change',()=>save(LEVELKEY,$('#exerciseLevel').value));
+$('#resetBtn')?.addEventListener('click',()=>{$('#exerciseLevel').value='beginner';save(LEVELKEY,'beginner')});
+addWorkout();
+})();
+</script>
 </body>
 </html>
