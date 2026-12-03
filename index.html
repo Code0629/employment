@@ -183,5 +183,124 @@
   $('#recordDate').value=today();records=load(LOGKEY,[]);if(!Array.isArray(records))records=[];renderRecords();profile=load(KEY,null);if(profile&&valid(profile)){fillForm(profile);renderResult(profile);$('#recordWeight').value=profile.weight}
 })();
 </script>
+<script>
+(()=>{'use strict';
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const KEY='kurashi-fit-profile-v1', PREFKEY='kurashi-fit-preferences-v2', DAYKEY='kurashi-fit-shape-checks-v2';
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const form=$('#profileForm'), output=$('#results');
+if(!form||!output)return;
+const style=document.createElement('style');
+style.textContent='.stylecard{margin-top:17px}.lookgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.stylechoice{position:relative;display:block;cursor:pointer}.stylechoice input{position:absolute;opacity:0;width:1px;height:1px}.stylechoice span{height:100%;min-height:52px;display:flex;align-items:center;padding:12px 14px;border-radius:13px;border:1px solid #dce6db;background:#fafcf8;color:#3e6150;font-size:13px;font-weight:750}.stylechoice input:checked+span{border-color:#317e58;background:#e4f5e6;box-shadow:inset 0 0 0 1px #317e58}.stylechoice input:focus-visible+span{outline:3px solid #70bd92}.refrow{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.refinfo{background:#f4f9f1;border:1px solid #dceada;border-radius:13px;padding:12px}.refinfo small{display:block;color:#5c7769;font-size:11px}.refinfo b{font-size:18px}.focusbox{background:#eef7ed;border-radius:17px;border:1px solid #d7e8d9;padding:16px;margin:14px 0}.focusbox strong{display:block;margin-bottom:5px}.focusbox p{margin:0;font-size:12px;color:#5e7865}.style-tag{display:inline-block;padding:4px 9px;margin:7px 7px 0 0;background:#e1f0df;color:#386d4d;font-size:11px;font-weight:750;border-radius:99px}.warning-bullet{margin:8px 0 0}.mini-note{font-size:11px;color:#718577;margin-top:8px}@media(max-width:380px){.lookgrid{grid-template-columns:1fr}.refrow{grid-template-columns:1fr}}';
+document.head.append(style);
+const panel=document.createElement('article'); panel.className='card stylecard'; panel.id='shapePrefs';
+panel.innerHTML=`<p class="kicker">02 / 目指したいスタイル</p><h2>体重と見た目、どちらを重視する？</h2><p class="sub">体重を減らさず、気になる部分だけの引き締めを目指すこともできます。</p>
+<div class="lookgrid" role="group" aria-label="何を重視するか">
+<label class="stylechoice"><input type="radio" name="shapeMode" value="lose" checked><span>体重を減らしたい</span></label>
+<label class="stylechoice"><input type="radio" name="shapeMode" value="shape"><span>体重はそのまま、見た目を整えたい</span></label>
+<label class="stylechoice"><input type="radio" name="shapeMode" value="both"><span>体重と見た目の両方</span></label>
+<label class="stylechoice"><input type="radio" name="shapeMode" value="maintain"><span>今の体型を維持したい</span></label>
+</div><p id="modeHint" class="mini-note" aria-live="polite"></p>
+<div class="fieldgrid" style="margin-top:18px">
+<div class="field"><label for="styleGoal">目指すスタイル</label><select id="styleGoal"><option value="slim">スリム・細身</option><option value="verySlim">かなり細身（やせすぎには注意）</option><option value="balanced" selected>自然体・標準的</option><option value="toned">筋肉をつけて引き締める</option><option value="soft">ふっくら・やわらかな印象</option></select></div>
+<div class="field"><label for="focusArea">今、一番気になる部分</label><select id="focusArea"><option value="whole">全身</option><option value="belly" selected>お腹・ウエスト</option><option value="lowerBelly">下腹部</option><option value="arm">二の腕</option><option value="thigh">太もも</option><option value="hip">お尻</option><option value="calf">ふくらはぎ</option><option value="back">背中・肩まわり</option><option value="face">顔まわり</option><option value="posture">姿勢・全体のバランス</option></select></div>
+<div class="field wide"><label for="focusReason">その部分で気になること</label><select id="focusReason"><option value="shape" selected>大きさ・ラインが気になる</option><option value="tone">筋肉のゆるみ・ハリが気になる</option><option value="posture">姿勢による見え方が気になる</option><option value="puffy">むくみ・腫れぼったさが気になる</option></select></div></div>
+<div class="note" style="margin-top:17px"><strong>身長に合わせた体重の目安</strong><div id="bmiRef" aria-live="polite"></div><p class="mini-note">BMI 22で計算する「標準体重」は統計的な参考値であり、実際の平均体重でも理想の見た目でもありません。成人向けの参考です。</p></div>`;
+const first=$('article.card',form);first.after(panel);
+const prefsDefault={shapeMode:'lose',styleGoal:'balanced',focusArea:'belly',focusReason:'shape'};
+function getPrefs(){return {shapeMode:$('input[name="shapeMode"]:checked')?.value||'lose',styleGoal:$('#styleGoal').value,focusArea:$('#focusArea').value,focusReason:$('#focusReason').value}}
+function setPrefs(v){v={...prefsDefault,...v};const radio=$(`input[name="shapeMode"][value="${v.shapeMode}"]`);if(radio)radio.checked=true;for(const k of ['styleGoal','focusArea','focusReason']){const el=$('#'+k);if(Array.from(el.options).some(o=>o.value===v[k]))el.value=v[k]}}
+function preview(){const age=Number($('#age').value),h=Number($('#height').value)/100,w=Number($('#weight').value),goal=Number($('#goal').value),mode=getPrefs().shapeMode,el=$('#bmiRef');
+ if(!Number.isFinite(h)||h<1.2||h>2.2||!Number.isFinite(w)||w<25||w>250){el.textContent='身長・体重を入力してください。';return}
+ const bmi=w/h**2, min=age>=65?21.5:age>=50?20:18.5, rangeLow=(h*h*min).toFixed(1),rangeHigh=(h*h*24.9).toFixed(1),standard=(h*h*22).toFixed(1);
+ if(!Number.isInteger(age)||age<18){el.innerHTML='<p>成長期の場合は成人のBMIで体格を判定しません。医療者に相談してください。</p>';return}
+ const current=bmi<18.5?'低体重（やせ）':bmi<25?'普通体重':bmi<30?'肥満（1度）':'肥満の範囲';
+ el.innerHTML=`<div class="refrow"><div class="refinfo"><small>現在のBMI・区分</small><b>${bmi.toFixed(1)}</b><small>${current}</small></div><div class="refinfo"><small>BMI22換算の標準体重</small><b>${standard} kg</b><small>年齢別の目標BMI範囲から計算：${rangeLow}～${rangeHigh}kg</small></div></div>`;
+ const risk=goal>0&&(mode==='lose'||mode==='both')&&((w-goal)/h**2<min);
+ $('#modeHint').textContent=(mode==='shape'||mode==='maintain')?'選んだ減量幅より、体重を維持する方針を優先します。':risk?'選んだ減量幅では体重が低くなりすぎる場合があります。プランに注意書きを出します。':'減量幅は希望として扱い、体調と体格を見て提案します。';
+}
+for(const el of $$('#age, #height, #weight, #goal, input[name="shapeMode"]'))el.addEventListener('input',preview);
+const firstPrefs=load(PREFKEY,prefsDefault);setPrefs(firstPrefs);preview();
+const areas={
+whole:{name:'全身',title:'体全体の使い方を整える',move:'散歩や、椅子からの立ち座りなどで大きな筋肉を無理なく使う。運動を増やせない日は姿勢を変えるだけでも構いません。',mini:'楽な姿勢で全身を軽く伸ばす'},
+belly:{name:'お腹・ウエスト',title:'お腹まわりの支えを意識',move:'呼吸を止めず、背すじを伸ばしてお腹に軽く力を入れる。余裕があれば、壁に手をついた体幹運動を短く取り入れましょう。',mini:'呼吸を止めずに姿勢を整える'},
+lowerBelly:{name:'下腹部',title:'下腹部と骨盤まわりを整える',move:'仰向けでひざを立て、ゆっくり骨盤を前後に動かす。痛みや息苦しさがない範囲で行います。',mini:'骨盤をやさしく前後に動かす'},
+arm:{name:'二の腕',title:'腕と肩まわりを引き締める',move:'壁に手をついた腕立てや、肩甲骨をゆっくり寄せる動きを試す。重さや回数は無理に増やしません。',mini:'壁を使った軽い腕の運動'},
+thigh:{name:'太もも',title:'太ももの筋力を整える',move:'椅子からゆっくり立ち座りする。ひざや腰に不安がある時は無理せず、歩行などの楽な動きに替えましょう。',mini:'椅子からの立ち座りをゆっくり'},
+hip:{name:'お尻',title:'お尻を支える筋肉を使う',move:'仰向けでひざを立て、呼吸しながらお尻を少し持ち上げる。腰に痛みが出る場合は中止します。',mini:'仰向けでお尻の筋肉を意識'},
+calf:{name:'ふくらはぎ',title:'ふくらはぎを動かす',move:'支えにつかまってかかとをゆっくり上げ下げする。急に片側だけむくむ・痛む場合は運動ではなく受診を優先します。',mini:'支えにつかまってかかと上げ'},
+back:{name:'背中・肩まわり',title:'背中の筋肉と姿勢を整える',move:'肩甲骨を軽く寄せ、胸を開く動きから始めましょう。肩の痛みがある時は無理をしません。',mini:'肩甲骨をゆっくり寄せる'},
+face:{name:'顔まわり',title:'顔まわりは生活・姿勢から',move:'顔の脂肪だけを狙って減らす運動は確立していません。睡眠リズムや姿勢を見直し、急な顔のむくみは医療者に相談しましょう。',mini:'睡眠と首・肩の姿勢を確認'},
+posture:{name:'姿勢・全体のバランス',title:'姿勢の見え方を整える',move:'肩の力を抜き、背すじを伸ばして呼吸する。長く座る時は姿勢を変えましょう。',mini:'無理なく姿勢を切り替える'}
+};
+const styles={slim:'スリム・細身',verySlim:'かなり細身',balanced:'自然体・標準的',toned:'筋肉をつけて引き締める',soft:'ふっくら・やわらかな印象'};
+const modes={lose:'体重の見直し',shape:'体重維持で引き締め',both:'体重と見た目の両立',maintain:'今の体型を維持'};
+const add=(a,title,body)=>a.push({title,body});
+function render(p,opts){
+ if(!p||!p.height||!p.weight||!Number.isFinite(Number(p.age)))return;
+ const h=Number(p.height)/100,age=Number(p.age),weight=Number(p.weight),bmi=weight/(h*h),goal=Number(p.goal)||0;
+ const minBmi=age>=65?21.5:age>=50?20:18.5,standard=h*h*22,lowLimit=h*h*minBmi,highLimit=h*h*24.9;
+ const minor=age<18,med=(p.health||[]).some(x=>['heart','meds','pregnant','restriction'].includes(x));
+ const doLose=(opts.shapeMode==='lose'||opts.shapeMode==='both')&&goal>0,projected=weight-goal,projectedBmi=projected/(h*h);
+ const underNow=!minor&&bmi<18.5,underFuture=!minor&&doLose&&projectedBmi<minBmi;
+ const info=areas[opts.focusArea]||areas.whole,styleName=styles[opts.styleGoal]||styles.balanced,modeName=modes[opts.shapeMode]||modes.shape;
+ const bmistatus=minor?'成長期は成人判定の対象外':bmi<18.5?'低体重（やせ）':bmi<25?'普通体重':bmi<30?'肥満（1度）':'肥満の範囲';
+ let headline='目指すスタイルと生活に合わせたプラン',desc=`${info.name}を優先し、${styleName}を目指すための生活・運動のアイデアです。`;
+ if(opts.shapeMode==='shape')headline='体重は変えず、気になる部分を引き締める';
+ else if(opts.shapeMode==='maintain')headline='今の体型を保ちながら、毎日を整える';
+ else if(opts.shapeMode==='both')headline='体重も見た目も、無理のない範囲で';
+ if(underNow)desc+=' 現在は成人のBMI分類で低体重のため、これ以上の減量をすすめるプランではありません。';
+ const alerts=[];
+ if(underFuture) alerts.push(`希望通り${goal}kg減ると${projected.toFixed(1)}kg（BMI ${projectedBmi.toFixed(1)}）となり、体重が低くなりすぎる場合があります。下記は生活改善や体型の引き締め方の提案であり、その体重への減量をすすめるものではありません。`);
+ else if(underNow) alerts.push('現在の体重は成人のBMIで低体重の範囲です。これ以上の減量は健康を損なうおそれがあります。食事量を減らさず、体調の維持や姿勢を優先してください。');
+ if(opts.styleGoal==='verySlim')alerts.push('「かなり細身」を選んでいますが、やせすぎを安全な目標として推奨するものではありません。体重より健康と見た目のバランスを重視してください。');
+ if(minor)alerts.push('18歳未満では成人のBMIから減量目標を決められません。体重を減らす計画は医療者と相談し、成長と体力を優先してください。');
+ if(med)alerts.push('持病・治療・水分制限などに当てはまるため、新しい運動や減量、飲水量の変更は自己判断で始めず、担当医の指示を優先してください。');
+ if(opts.focusReason==='puffy')alerts.push('むくみが続く・急に強くなる・左右差がある場合は、脂肪の問題とは限りません。医療者に相談してください。水分や塩分を自己判断で大きく変更しないでください。');
+ const advice=[];
+ if(minor||med){add(advice,'安全な範囲から考える',`まず体調・運動制限・治療の指示を確認。${info.name}の運動を新しく始める場合は医療者に相談してください。`)}
+ else add(advice,info.title,info.move);
+ add(advice,'部分やせと「引き締め」は別','その場所だけの脂肪を確実に落とすことはできません。一方で筋力や姿勢を整えると、体重が大きく変わらなくても見た目や動き方が変わることがあります。');
+ if(opts.focusReason==='tone') add(advice,'筋肉のハリを意識する','同じ部分を毎日追い込まず、軽い動きと休養を組み合わせましょう。');
+ else if(opts.focusReason==='posture')add(advice,'姿勢による見え方を確認','長く同じ姿勢を続けず、呼吸しやすい姿勢へ小まめに切り替えます。');
+ else if(opts.focusReason==='puffy')add(advice,'むくみを自己判断で対処しない','急なむくみ、痛み、息苦しさがある時は運動より受診を優先してください。');
+ else add(advice,'見た目の変化は数字以外でも','体重の増減だけでなく、服の着心地・動きやすさ・疲れにくさなども参考にしましょう。');
+ if(!minor&&!med){
+ if(p.active==='none'||Number(p.walk)<=10)add(advice,'運動の習慣を少しずつ','普段ほとんど運動しないなら、余裕のある日に短い散歩や座りっぱなしを区切ることから始めましょう。');
+ else if(p.active==='little'||Number(p.walk)<=20)add(advice,'いつもの動きに少しだけ追加','できている習慣を続け、疲れがない日だけ体を動かす機会を増やしましょう。');
+ else add(advice,'運動の負荷より継続を','すでに運動習慣があります。休息を入れながら続けましょう。');
+ }
+ if(['4','5'].includes(String(p.sleep)))add(advice,'睡眠を見直す','夜更かしや寝る前の習慣を少し調整して、休養を優先しましょう。');
+ const sweet=Array.isArray(p.drinks)&&p.drinks.some(x=>['juice','latte','sports','energy','alcohol'].includes(x));
+ if(sweet||['daily','multiple'].includes(p.sweet))add(advice,'飲み物は変更したい人への提案','甘い飲み物を一部無糖に替える方法もあります。必須ではありません。水分制限がある場合は飲む量や種類を医療者に確認してください。');
+ if(Array.isArray(p.foods)&&p.foods.length)add(advice,'食べ物は無理に削らない','いつもの食事量を減らす前提にはしません。お菓子・揚げ物・夜食などを気にしている人だけ、種類やタイミングを見直す選択肢があります。');
+ if(underNow||underFuture)add(advice,'体重より体調を優先','目標の体重に向けた食事制限・運動の追い込みは提案しません。低体重を避けるため、健康状態について医療者に相談してください。');
+ const rest=['睡眠と休養を意識','飲み物を見直すか確認','体調を見ながら休む','来週の方針を調整'];
+ const week=med||minor?['体調・運動制限を確認','普段の活動を続ける','睡眠を優先','十分に休む','食事を楽しむ','負担のない姿勢を意識','体調をふり返る']:
+ [info.mini,'体を休める','短い散歩などで活動する',rest[0],info.mini,rest[1],rest[3]];
+ const note=doLose?`希望する減量幅：-${goal}kg（計算上${projected.toFixed(1)}kg）。希望値であり、達成や安全性を保証する数字ではありません。`:
+ '体重を減らす目標は設定しません。入力画面の「希望する減量幅」はこのプランでは適用しません。';
+ const stats=minor?'<p class="mini-note">成長期のため成人の標準体重や体格区分は目標に使用しません。</p>':`<p class="mini-note">参考：身長${Number(p.height).toFixed(1)}cmのBMI22換算は${standard.toFixed(1)}kg、年齢別の目標BMI範囲から計算すると約${lowLimit.toFixed(1)}～${highLimit.toFixed(1)}kgです。これは見た目の基準ではありません。</p>`;
+ const taskLabels=['体調に合う活動・姿勢を意識できた','食事と飲み物を無理なく選んだ','休息・睡眠を大切にした'];
+ const now=(()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')})();
+ const saved=load(DAYKEY,{}),checked=Array.isArray(saved[now])?saved[now]:[];
+ output.innerHTML=`<div class="resulthead"><p class="kicker">YOUR STYLE & WELLNESS PLAN</p><h2>${safe(headline)}</h2><p>${safe(desc)}</p><span class="style-tag">${safe(styleName)}</span><span class="style-tag">${safe(info.name)}</span><span class="style-tag">${safe(modeName)}</span>${alerts.length?`<div class="risk" role="alert"><strong>体重・運動についての注意</strong>${alerts.map(a=>`<p class="warning-bullet">${safe(a)}</p>`).join('')}</div>`:''}</div>
+ <div class="statrow"><div class="stat"><label>現在のBMI</label><strong>${bmi.toFixed(1)}</strong><small>${safe(bmistatus)}</small></div><div class="stat"><label>現在の体重</label><strong>${weight.toFixed(1)} <span style="font-size:12px">kg</span></strong><small>身長 ${Number(p.height).toFixed(1)}cm</small></div><div class="stat"><label>目指す方向</label><strong style="font-size:13px;line-height:1.8">${safe(modeName)}</strong><small>${safe(info.name)}を優先</small></div></div>
+ <div class="layout"><div><div class="card"><p class="kicker">FOCUSED PLAN</p><h2>${safe(info.name)}を中心にした提案</h2><p class="sub">できそうなものだけ選んでください。無理な食事制限は提案しません。</p><div class="focusbox"><strong>${safe(info.title)}</strong><p>${safe(med||minor?'新しい運動は医療者と相談のうえ、許可された範囲で行ってください。':info.move)}</p></div><div class="goal-list">${advice.map((a,i)=>`<div class="suggestion"><span class="symbol">${String(i+1)}</span><div><h3>${safe(a.title)}</h3><p>${safe(a.body)}</p></div></div>`).join('')}</div></div>
+ <div class="card"><p class="kicker">YOUR WEEK</p><h2>1週間のゆるい計画</h2><p class="sub">全部実行しなくても問題ありません。体調を優先してください。</p><div class="planweek">${week.map((v,i)=>`<div class="plan-day"><b>${'月火水木金土日'[i]}曜日</b><p>${safe(v)}</p></div>`).join('')}</div></div></div>
+ <aside><div class="card"><p class="kicker">BODY REFERENCE</p><h2>体重とスタイルの参考</h2><p class="strong-note">${safe(note)}</p>${stats}<div class="note"><strong>確認：</strong> 運動で特定の部位の脂肪だけを確実に減らすことはできません。体重が変わらなくても、筋力や姿勢を整えることは目指せます。</div><div class="actions"><button class="btn primary" type="button" id="editBtn">入力を変更</button><button class="btn ghost" type="button" id="printBtn">印刷する</button></div></div>
+ <div class="card"><p class="kicker">TODAY'S CHECK</p><h2>今日のチェック</h2><p class="sub">今の体調に合わせて記録します。</p><div class="checklist" id="shapeChecks">${taskLabels.map((t,i)=>`<label class="checkitem"><input type="checkbox" data-shape-check="${i}" ${checked.includes(i)?'checked':''}><span>${safe(t)}</span></label>`).join('')}</div></div></aside></div>`;
+ $('#editBtn',output).addEventListener('click',()=>{$('[data-tab="inputSection"]').click()});
+ $('#printBtn',output).addEventListener('click',()=>window.print());
+ $$('[data-shape-check]',output).forEach(el=>el.addEventListener('change',()=>{const record=load(DAYKEY,{});record[now]=$$('[data-shape-check]:checked',output).map(e=>Number(e.dataset.shapeCheck));save(DAYKEY,record)}));
+}
+form.addEventListener('submit',()=>{const p=load(KEY,null);if(!p||!Number.isFinite(p.height)||p.height<120||p.height>220||p.weight<25||p.weight>250)return;const pref=getPrefs();save(PREFKEY,pref);render(p,pref)});
+form.addEventListener('reset',()=>{save(PREFKEY,prefsDefault);setPrefs(prefsDefault);setTimeout(preview,0)});
+const old=load(KEY,null);if(old&&old.height&&old.weight)render(old,firstPrefs);
+})();
+
+</script>
 </body>
 </html>
