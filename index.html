@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#153b32">
+  <meta name="description" content="食事量を無理に減らさず、生活習慣から自分に合う健康プランを考えるログイン不要のデモ">
+  <title>くらしフィット | 自分に合う健康プラン</title>
+  <style>
+    :root{color-scheme:light;--ink:#183c32;--muted:#6e8079;--sage:#eef5ed;--mint:#dbf0d9;--forest:#153f34;--line:#e2e9e2;--cream:#f8f9f4;--orange:#faeacb;--danger:#ae4e32;--card:#fff;--radius:22px}
+    *,*::before,*::after{box-sizing:border-box}
+    body{margin:0;background:linear-gradient(180deg,#f4f8f0,#fbfbf6 50%,#f5f7f1);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif;color:var(--ink);font-size:14px;line-height:1.65}
+    button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #70bd92;outline-offset:2px}
+    .shell{max-width:1050px;margin:auto;padding:22px 24px 100px}
+    .header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:850;font-size:18px;letter-spacing:-.04em}.brandmark{display:grid;place-items:center;background:var(--forest);color:white;width:37px;height:37px;border-radius:13px;font-size:22px;font-weight:450}
+    .tag{font-size:11px;color:#41675a;background:#e7f2e7;padding:6px 12px;border:1px solid #d6e7d7;border-radius:100px;font-weight:800;letter-spacing:.07em}
+    .hero{position:relative;overflow:hidden;background:#163d33;border-radius:29px;padding:35px 40px 35px;display:flex;align-items:center;justify-content:space-between;min-height:210px;gap:30px;color:white}
+    .hero:after{content:"";position:absolute;border:1px solid #c6e1aa45;width:350px;height:350px;border-radius:50%;right:-130px;top:-115px;box-shadow:0 0 0 40px #b3dbc116,0 0 0 85px #b3dbc108}
+    .hero h1{font-size:clamp(26px,4vw,38px);line-height:1.38;margin:8px 0 12px;font-weight:850;letter-spacing:-.065em}.hero p{color:#c8ded2;margin:0;font-size:14px}.eyebrow{color:#a5d7b7;letter-spacing:.17em;font-size:11px;font-weight:800}
+    .heroart{position:relative;z-index:1;flex:none;width:175px;height:132px;display:grid;place-items:center}.plate{width:115px;height:115px;border-radius:50%;background:#dbecda;border:12px solid #fff;box-shadow:0 10px 35px #08261d40;display:grid;place-items:center;font-size:58px;color:#397a5a}.plate::before{content:"";position:absolute;width:18px;height:125px;border-radius:9px;background:#a9c6ba;transform:translateX(-82px) rotate(-13deg)}.plate::after{content:"";position:absolute;width:14px;height:110px;border-radius:9px;background:#a9c6ba;transform:translateX(85px) rotate(10deg)}
+    .tabs{display:flex;gap:8px;overflow:auto;margin:21px 0 21px;scrollbar-width:none}.tab{white-space:nowrap;border:1px solid #e4ece3;border-radius:13px;background:white;color:#5f776b;font-weight:750;padding:11px 20px;min-width:125px}.tab.active{background:var(--forest);color:white;border-color:var(--forest);box-shadow:0 3px 10px #17423422}
+    .section{display:none;animation:fade .23s ease}.section.active{display:block}@keyframes fade{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+    .layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(275px,1fr);gap:20px;align-items:start}
+    .card{background:var(--card);border:1px solid #e3ebe4;border-radius:var(--radius);padding:25px;box-shadow:0 4px 25px #25452c08}.card+.card{margin-top:17px}.card h2{font-size:17px;margin:0 0 6px;letter-spacing:-.04em}.sub{font-size:12px;color:var(--muted);margin:0 0 21px}.num{font-variant-numeric:tabular-nums}
+    .kicker{font-size:11px;text-transform:uppercase;color:#619171;letter-spacing:.12em;font-weight:850;margin:0 0 8px}.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 15px}
+    .field{min-width:0}.field>label,.group-label{display:block;font-size:12px;color:#536d61;font-weight:800;margin-bottom:7px}.inputwrap{position:relative}.inputwrap input,.field select{width:100%;background:#fbfdfb;color:#183c32;border:1px solid #dbe5dc;border-radius:13px;padding:13px 13px;min-height:48px;outline:none;appearance:none}.field select{padding-right:30px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%235a7868' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}.unit{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:#779183;font-size:12px;pointer-events:none}.inputwrap input{padding-right:44px}
+    .choicegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.choice{display:block;cursor:pointer}.choice input{position:absolute;opacity:0;width:1px;height:1px}.choice span{display:flex;align-items:center;justify-content:center;min-height:42px;text-align:center;padding:8px;border:1px solid #dfe8df;background:#fbfdfb;color:#536b5d;border-radius:12px;font-size:12px;font-weight:800}.choice input:checked+span{border-color:#2a7652;color:#1b5c3d;background:#e1f3e3}.choice input:focus-visible+span{outline:3px solid #70bd92}
+    .wide{grid-column:1/-1}.pills{display:flex;gap:8px;flex-wrap:wrap}.pill{display:block;position:relative;cursor:pointer}.pill input{position:absolute;width:1px;height:1px;opacity:0}.pill span{display:inline-block;padding:8px 13px;background:#f7faf6;border:1px solid #dee8df;border-radius:22px;color:#4e6658;font-size:12px;font-weight:700}.pill input:checked+span{background:#def0de;color:#245f41;border-color:#9ecea9}.pill input:focus-visible+span{outline:3px solid #70bd92}
+    .note{background:#f3f8f2;border:1px solid #e4eee4;border-radius:15px;padding:16px;margin-top:18px;font-size:12px;color:#60796b}.note strong{color:#346f4c}.warning{background:#fff4e9;border-color:#f0d8bb;color:#7f5933}.warning strong{color:#86492d}
+    .btn{border:0;border-radius:13px;background:var(--forest);color:#fff;font-weight:850;min-height:48px;padding:12px 22px}.btn:hover{background:#245a47}.btn.light{border:1px solid #cbded0;color:#21543d;background:#eff7ee}.btn.ghost{background:transparent;color:#46765a;border:1px solid #d5e5d8}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.actions .btn.primary{flex:1}.sidebar{position:sticky;top:16px}
+    .side-top{background:#e8f1df;border-radius:18px;padding:22px;margin:-7px -7px 20px}.side-top h3{margin:0;font-size:17px;letter-spacing:-.045em}.side-top p{margin:8px 0 0;font-size:12px;color:#567064}.steps{list-style:none;padding:0;margin:0;display:grid;gap:18px}.steps li{display:flex;gap:13px;align-items:flex-start}.stepnum{background:#edf5ed;color:#42785a;width:31px;height:31px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:850}.steps strong{display:block;font-size:13px}.steps small{font-size:12px;color:#75867a}.privacy{display:flex;gap:8px;margin-top:18px;padding-top:18px;border-top:1px solid var(--line);align-items:flex-start;color:#7a8e82;font-size:11px}
+    .resulthead{padding:27px;background:linear-gradient(130deg,#e8f3e2,#f7f9f3);border:1px solid #dfebdf;border-radius:23px;margin-bottom:17px}.resulthead h2{font-size:25px;line-height:1.45;letter-spacing:-.05em;margin:4px 0}.resulthead p{margin:8px 0 0;color:#5a7567}.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:17px}.stat{background:#fff;border:1px solid #e2eae3;border-radius:18px;padding:18px}.stat label{font-size:11px;color:#7d907f;display:block;font-weight:700}.stat strong{display:block;font-size:25px;line-height:1.4;margin-top:4px;letter-spacing:-.035em}.stat small{font-size:11px;color:#708475}.goal-list{display:grid;gap:10px}.suggestion{display:flex;align-items:flex-start;gap:13px;padding:15px;border:1px solid #e7ede8;border-radius:16px;background:#fcfdfb}.suggestion .symbol{width:37px;height:37px;flex:none;display:grid;place-items:center;background:#eaf3e8;border-radius:12px;font-size:17px;color:#3a845b;font-weight:750}.suggestion h3{font-size:13px;margin:0 0 3px}.suggestion p{font-size:12px;color:#698073;margin:0}.planweek{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.plan-day{padding:14px;background:#f8fbf7;border-radius:13px;border:1px solid #e6eee5}.plan-day b{font-size:12px;color:#2e7150}.plan-day p{font-size:12px;color:#668070;margin:3px 0 0}.checklist{display:grid;gap:9px}.checkitem{display:flex;align-items:center;gap:10px;padding:13px 15px;border-radius:13px;border:1px solid #dfebe1;cursor:pointer;font-size:13px;background:#fbfefa}.checkitem input{accent-color:#286c4d;width:17px;height:17px;flex:none}.soft{color:#789081;font-size:12px}.empty{text-align:center;padding:55px 25px;border:1px dashed #cbdace;border-radius:22px;background:#ffffffaa}.empty .big{font-size:38px;color:#6b9e77}.empty h2{font-size:18px;margin:10px 0}.empty p{font-size:13px;color:var(--muted)}
+    .record-form{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}.record-list{display:grid;gap:8px;margin-top:12px}.record-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f9fbf8;border:1px solid #e9eee8;border-radius:12px;padding:12px 14px;font-size:12px}.record-item b{font-size:15px}.record-item button{border:0;background:transparent;color:#aa6555;padding:6px}.chartbox{margin-top:18px;background:#f9fcf8;border:1px solid #e5eee4;padding:11px;border-radius:15px}.chartbox svg{display:block;width:100%;height:auto;max-height:235px}.footer{font-size:11px;text-align:center;color:#8b9d8e;margin-top:26px}.smalltip{margin:12px 0 0;font-size:11px;color:#8a988e}.risk{background:#fff4e7;border:1px solid #f0d5b5;border-radius:15px;padding:15px;color:#814e2c;margin-top:14px;font-size:13px}.risk strong{display:block;margin-bottom:3px}.strong-note{color:#235c3e;font-weight:750}a{color:#246c4b}
+    @media(max-width:750px){.shell{padding:15px 14px 78px}.header{margin-bottom:15px}.brand{font-size:16px}.hero{padding:26px 24px;min-height:185px;border-radius:22px}.heroart{width:105px}.plate{transform:scale(.72)}.hero h1{font-size:27px}.hero p{font-size:12px}.layout{grid-template-columns:1fr}.sidebar{position:static;grid-row:1}.sidebar .steps{grid-template-columns:repeat(3,1fr);gap:10px}.steps li{display:block}.stepnum{margin-bottom:7px}.steps strong{font-size:11px}.steps small{font-size:10px}.side-top{margin:-8px -8px 15px;padding:15px}.card{padding:20px;border-radius:18px}.tabs{margin:17px 0}.tab{min-width:0;flex:1;padding:10px 12px;font-size:12px}.statrow{gap:7px}.stat{padding:13px 9px}.stat strong{font-size:20px}.stat label,.stat small{font-size:10px}.planweek{grid-template-columns:1fr 1fr}.record-form{grid-template-columns:1fr 1fr}.record-form button{grid-column:1/-1}.heroart{display:none}}
+    @media(max-width:390px){.choicegrid{grid-template-columns:repeat(2,1fr)}.fieldgrid{gap:14px 9px}.hero h1{font-size:25px}.planweek{grid-template-columns:1fr}}
+    @media print{body{background:white}.header,.hero,.tabs,.actions,.sidebar,.record-form,.footer,.checklist{display:none!important}.shell{padding:0}.section{display:block!important}.card,.stat,.resulthead{box-shadow:none;break-inside:avoid}.section#inputSection,.section#recordsSection{display:none!important}}
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header class="header"><div class="brand"><span class="brandmark" aria-hidden="true">＋</span> くらしフィット</div><span class="tag">DEMO · ログイン不要</span></header>
+  <section class="hero"><div><div class="eyebrow">YOUR OWN WELLNESS PLAN</div><h1>食事は楽しんだまま。<br>生活から、少しずつ。</h1><p>運動・飲み物・日々の習慣を見て、あなた向けのプランをつくります。</p></div><div class="heroart" aria-hidden="true"><span class="plate">✳</span></div></section>
+  <nav class="tabs" aria-label="画面の切り替え"><button class="tab active" type="button" data-tab="inputSection">① あなたの情報</button><button class="tab" type="button" data-tab="resultSection">② あなたのプラン</button><button class="tab" type="button" data-tab="recordsSection">③ 体重の記録</button></nav>
+  <main>
+    <section id="inputSection" class="section active">
+      <form id="profileForm">
+        <div class="layout">
+          <div>
+            <article class="card"><p class="kicker">01 / からだの情報</p><h2>まずは基本情報を入力</h2><p class="sub">初期値は操作を試すためのサンプルです。あなたの数値に変更できます。</p>
+              <div class="fieldgrid">
+                <div class="wide"><span class="group-label">性別（任意）</span><div class="choicegrid" role="group" aria-label="性別"><label class="choice"><input type="radio" name="sex" value="woman" checked><span>女性</span></label><label class="choice"><input type="radio" name="sex" value="man"><span>男性</span></label><label class="choice"><input type="radio" name="sex" value="other"><span>その他</span></label><label class="choice"><input type="radio" name="sex" value="none"><span>回答しない</span></label></div></div>
+                <div class="field"><label for="age">年齢</label><div class="inputwrap"><input id="age" type="number" value="30" min="13" max="100" step="1" required><span class="unit">歳</span></div></div>
+                <div class="field"><label for="height">身長</label><div class="inputwrap"><input id="height" type="number" value="165" min="120" max="220" step="0.1" inputmode="decimal" required><span class="unit">cm</span></div></div>
+                <div class="field"><label for="weight">現在の体重</label><div class="inputwrap"><input id="weight" type="number" value="70" min="25" max="250" step="0.1" inputmode="decimal" required><span class="unit">kg</span></div></div>
+                <div class="field"><label for="goal">希望する減量幅</label><select id="goal"><option value="0">減量せず、維持したい</option><option value="3">3kg減らしたい</option><option value="5">5kg減らしたい</option><option value="7">7kg減らしたい</option><option value="10" selected>10kg減らしたい</option><option value="15">15kg減らしたい</option><option value="20">20kg減らしたい</option></select></div>
+              </div>
+            </article>
+            <article class="card"><p class="kicker">02 / 日々の過ごし方</p><h2>運動と生活習慣</h2><p class="sub">体力に合う方法にするため、無理のない範囲で教えてください。</p>
+              <div class="fieldgrid">
+                <div class="field"><label for="active">普段の運動頻度</label><select id="active"><option value="none">ほとんどしない</option><option value="little" selected>週1〜2日</option><option value="middle">週3〜4日</option><option value="often">週5日以上</option></select></div>
+                <div class="field"><label for="walk">1日の歩行・軽い運動</label><select id="walk"><option value="0">ほぼ0分</option><option value="10" selected>10分程度</option><option value="20">20分程度</option><option value="30">30分程度</option><option value="60">60分以上</option></select></div>
+                <div class="field"><label for="sit">日中の過ごし方</label><select id="sit"><option value="sit" selected>座っている時間が長い</option><option value="mixed">座る・動くが半々</option><option value="stand">立ち仕事などが多い</option></select></div>
+                <div class="field"><label for="sleep">平均睡眠時間</label><select id="sleep"><option value="4">5時間未満</option><option value="5">5〜6時間</option><option value="6" selected>6〜7時間</option><option value="7">7〜8時間</option><option value="8">8時間以上</option></select></div>
+              </div>
+            </article>
+            <article class="card"><p class="kicker">03 / 飲み物・食習慣</p><h2>普段の飲み物は？</h2><p class="sub">いくつでも選べます。食べる量を強制的に減らす提案はしません。</p>
+              <div class="pills" id="drinks">
+                <label class="pill"><input type="checkbox" value="water" checked><span>水・無糖のお茶</span></label>
+                <label class="pill"><input type="checkbox" value="coffee"><span>無糖のコーヒー・紅茶</span></label>
+                <label class="pill"><input type="checkbox" value="juice" checked><span>ジュース・甘い炭酸</span></label>
+                <label class="pill"><input type="checkbox" value="latte"><span>砂糖入りカフェ飲料</span></label>
+                <label class="pill"><input type="checkbox" value="sports"><span>スポーツドリンク</span></label>
+                <label class="pill"><input type="checkbox" value="energy"><span>エナジードリンク</span></label>
+                <label class="pill"><input type="checkbox" value="alcohol"><span>お酒</span></label>
+              </div>
+              <div class="fieldgrid" style="margin-top:19px"><div class="field"><label for="sweet">甘い飲み物の頻度</label><select id="sweet"><option value="zero">ほぼ飲まない</option><option value="rare">週1〜2回</option><option value="daily" selected>ほぼ毎日</option><option value="multiple">1日に何度も</option></select></div><div class="field"><label for="waterHabit">普段の水分</label><select id="waterHabit"><option value="normal" selected>特に問題を感じない</option><option value="low">少なめだと思う</option><option value="unknown">よく分からない</option></select></div></div>
+              <span class="group-label" style="margin-top:23px">当てはまる食習慣（任意）</span>
+              <div class="pills" id="foods"><label class="pill"><input type="checkbox" value="snack"><span>お菓子・間食が多い</span></label><label class="pill"><input type="checkbox" value="fried"><span>揚げ物が多い</span></label><label class="pill"><input type="checkbox" value="late"><span>夜食が多い</span></label><label class="pill"><input type="checkbox" value="outside"><span>外食・コンビニが多い</span></label></div>
+              <div class="note"><strong>食事の量は減らさない方針。</strong> 食べ物や飲み物の提案は「変更できそうなら試す」という選択肢として表示します。</div>
+            </article>
+            <article class="card"><p class="kicker">04 / 安全確認</p><h2>運動や減量で配慮が必要ですか？</h2><p class="sub">該当しても使えます。体重を減らす指示や運動負荷を避け、安全な案内に切り替えます。</p>
+              <div class="pills" id="health"><label class="pill"><input type="checkbox" value="heart"><span>心臓・呼吸器の病気がある</span></label><label class="pill"><input type="checkbox" value="meds"><span>水分制限・利尿薬の使用</span></label><label class="pill"><input type="checkbox" value="pregnant"><span>妊娠・授乳中</span></label><label class="pill"><input type="checkbox" value="restriction"><span>運動制限・治療中</span></label></div>
+              <div class="actions"><button type="submit" class="btn primary">自分のプランを作成 →</button><button type="button" class="btn ghost" id="resetBtn">サンプルに戻す</button></div>
+              <p class="smalltip" role="status" id="formStatus">※ 医師による診断の代わりになるアプリではありません。</p>
+            </article>
+          </div>
+          <aside class="sidebar"><div class="card"><div class="side-top"><p class="kicker">HOW IT WORKS</p><h3>続けられる方法を<br>一緒に見つける。</h3><p>食事制限ありきではなく、続けられる小さな習慣から始めます。</p></div><ol class="steps"><li><span class="stepnum">1</span><div><strong>生活を確認</strong><small>体重・運動・飲み物</small></div></li><li><span class="stepnum">2</span><div><strong>安全な計画</strong><small>体格や健康状態もチェック</small></div></li><li><span class="stepnum">3</span><div><strong>進み具合を記録</strong><small>目標はいつでも変更可能</small></div></li></ol><div class="privacy"><span aria-hidden="true">▣</span><span>アカウント不要。入力情報はこのブラウザ内にのみ保存され、サーバーへ送信されません。</span></div></div></aside>
+        </div>
+      </form>
+    </section>
+    <section id="resultSection" class="section"><div id="results"><div class="empty"><div class="big">◎</div><h2>まだプランは作成されていません</h2><p>「あなたの情報」を入力して、プランを作成してください。</p><button type="button" class="btn light" data-goto="inputSection">入力に戻る</button></div></div></section>
+    <section id="recordsSection" class="section"><div class="layout"><div>
+        <article class="card"><p class="kicker">WEIGHT LOG</p><h2>体重の記録</h2><p class="sub">1日何度も測る必要はありません。体調に合わせて記録できます。</p><form id="recordForm" class="record-form"><div class="field"><label for="recordDate">日付</label><input id="recordDate" type="date" required style="width:100%;min-height:48px;padding:11px;border:1px solid #dbe5dc;border-radius:13px"></div><div class="field"><label for="recordWeight">体重（kg）</label><div class="inputwrap"><input id="recordWeight" type="number" min="25" max="250" step="0.1" inputmode="decimal" required><span class="unit">kg</span></div></div><button class="btn" type="submit">記録する</button></form><div class="chartbox" id="chart" aria-label="体重の推移グラフ"><p class="soft" style="text-align:center">記録を追加するとグラフが表示されます。</p></div><div class="record-list" id="recordList"></div></article>
+      </div><aside><article class="card"><h2>記録のポイント</h2><p class="sub" style="margin-bottom:12px">1回の増減ではなく、数週間単位の変化や体調を見ましょう。</p><div class="note" style="margin:0">記録はこの端末のブラウザに保存されます。端末変更時の同期や復元はできません。</div><div class="actions"><button type="button" class="btn light" id="exportBtn">記録を保存（JSON）</button><button type="button" class="btn ghost" id="clearRecordsBtn">記録だけ削除</button></div></article></aside></div></section>
+  </main>
+  <footer class="footer">くらしフィット・デモ｜成人の一般的な健康情報を参考にした簡易提案です。体調や病気に応じて医療者に確認してください。</footer>
+</div>
+<script>
+(()=>{'use strict';
+  const KEY='kurashi-fit-profile-v1', LOGKEY='kurashi-fit-weights-v1', CHECKKEY='kurashi-fit-checks-v1';
+  const $=(s,root=document)=>root.querySelector(s), $$=(s,root=document)=>Array.from(root.querySelectorAll(s));
+  let profile=null,records=[],tasks=[];
+  function store(key,v){try{localStorage.setItem(key,JSON.stringify(v));return true}catch(e){return false}}
+  function load(key,fallback){try{const x=localStorage.getItem(key);return x===null?fallback:JSON.parse(x)}catch(e){return fallback}}
+  function today(){const d=new Date(),y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
+  function number(id){return Number($('#'+id).value)}
+  function selected(name){return ($(`input[name="${name}"]:checked`)||{}).value||'none'}
+  function checks(id){return $$('input:checked',$('#'+id)).map(el=>el.value)}
+  function setChecks(id,values){$$('input',$('#'+id)).forEach(el=>{el.checked=values.includes(el.value)})}
+  function openTab(id){$$('.tab').forEach(t=>{t.classList.toggle('active',t.dataset.tab===id);t.setAttribute('aria-selected',String(t.dataset.tab===id))});$$('.section').forEach(s=>s.classList.toggle('active',s.id===id));window.scrollTo({top:0,behavior:'smooth'})}
+  $$('.tab').forEach(b=>b.addEventListener('click',()=>openTab(b.dataset.tab)));
+  $$('[data-goto]').forEach(b=>b.addEventListener('click',()=>openTab(b.dataset.goto)));
+  function readForm(){return {sex:selected('sex'),age:number('age'),height:number('height'),weight:number('weight'),goal:number('goal'),active:$('#active').value,walk:number('walk'),sit:$('#sit').value,sleep:$('#sleep').value,drinks:checks('drinks'),sweet:$('#sweet').value,waterHabit:$('#waterHabit').value,foods:checks('foods'),health:checks('health')}}
+  function fillForm(p){['age','height','weight','goal','active','walk','sit','sleep','sweet','waterHabit'].forEach(k=>{if(p[k]!==undefined&&$('#'+k))$('#'+k).value=p[k]});const sex=$(`input[name="sex"][value="${p.sex}"]`);if(sex)sex.checked=true;['drinks','foods','health'].forEach(k=>setChecks(k,Array.isArray(p[k])?p[k]:[]));}
+  function valid(p){if(!Number.isInteger(p.age)||p.age<13||p.age>100||!Number.isFinite(p.height)||p.height<120||p.height>220||!Number.isFinite(p.weight)||p.weight<25||p.weight>250) return false;return true}
+  const pct=n=>Number(n.toFixed(1));
+  function createPlan(p){
+    const bmi=p.weight/Math.pow(p.height/100,2), goalWeight=pct(p.weight-p.goal), goalBmi=goalWeight/Math.pow(p.height/100,2);
+    const minBmi=p.age>=65?21.5:p.age>=50?20:18.5;
+    const minor=p.age<18, med=p.health.some(h=>['heart','meds','pregnant','restriction'].includes(h)),tooLow=!minor&&bmi<minBmi,targetTooLow=!minor&&p.goal>0&&goalBmi<minBmi, normal=!minor&&bmi<25&&bmi>=minBmi;
+    const stop=minor||med||tooLow||targetTooLow;
+    let status,title,description,safety='';
+    if(minor){status='医療者との相談が必要';title='成長期は、減量より体調の管理を優先';description='18歳未満に大人向けBMIを当てはめて減量目標を決めることはできません。医師や管理栄養士などに相談しましょう。';safety='成長期のため、このデモでは減量ペースや運動量を指定しません。'}
+    else if(med){status='医療者との相談が必要';title='体調を優先した健康プラン';description='健康上の配慮が必要なため、体重を減らす計画や運動負荷を、このデモからは指定しません。いつもの食事量や治療方針を勝手に変えないことが大切です。';safety=p.health.includes('meds')?'水分制限や利尿薬がある場合、水やお茶を増やす提案は適切とは限りません。飲水量は医師の指示を優先してください。':'運動・減量は担当医の許可と指示を優先してください。'}
+    else if(tooLow){status='減量はおすすめしません';title='今は、体重を減らさないプランがおすすめ';description='BMIが目安の下限を下回っています。希望する減量幅より、体調と栄養状態の維持を優先しましょう。';safety='減量すると健康を損なう可能性があります。必要に応じて医療者に相談してください。'}
+    else if(targetTooLow){status='希望目標の見直しが必要';title='その減量幅では、体重が低くなりすぎます';description=`${p.goal}kg減らすと${goalWeight.toFixed(1)}kgになり、年齢に応じたBMIの目安を下回ります。この目標では進めず、現状維持を基本にします。`;safety='BMIは目安の一つであり、健康状態によって適正な体重は変わります。'}
+    else if(p.goal===0){status='体重を維持するプラン';title='体重を維持しながら、心地よく過ごす';description='減量せず、生活の質と日々の活動を少しずつ整えるプランです。';}
+    else if(normal){status='減量の必要性を再確認';title='今の体重は、一般的なBMIの普通範囲です';description='数値だけを理由に大きく減量する必要があるとは限りません。体重より体力や生活習慣を整えることを優先します。';}
+    else if(bmi>=25){status='無理のない見直しプラン';title='食事の量を保ちながら、習慣から見直す';description='まずは継続できる小さな変更から。希望の減量幅を一度に目指すのではなく、体調を見ながら段階的に考えます。';}
+    else {status='健康的な生活を続ける';title='今の状態を維持しながら、生活を整える';description='体重だけを目標にせず、無理なく続く活動や睡眠を重視します。';}
+    const suggestions=[], add=(icon,title,description)=>suggestions.push({icon,title,description});
+    if(med){add('♡','安全な範囲を確認','担当医から許可されている日常活動を基本にします。新しい運動、運動量の増加、減量は自己判断で始めません。')}
+    else if(minor){add('♡','成長と健康を優先','十分な食事と睡眠を大切に。運動は学校や医療者と相談し、体調に合う範囲で行いましょう。')}
+    else if(p.active==='none'||p.walk<=10){add('↗','動く機会を少し増やす','今の状態から、まずは1回5〜10分の散歩や身の回りの活動を試してみましょう。疲れる日は休んで構いません。')}
+    else if(p.active==='little'||p.walk<=20){add('↗','今の運動を続けて少しずつ','普段の歩行を続け、余裕がある日だけ5〜10分追加するなど、無理のない形を選びましょう。')}
+    else{add('↗','できている運動を維持','すでに活動習慣があります。休養も入れながら続け、強度を急に上げないようにしましょう。')}
+    if(!med&&!minor&&p.sit==='sit')add('↟','座りっぱなしを区切る','勉強や仕事の合間に立つ、少し歩くなど、座る時間を区切る工夫を取り入れましょう。');
+    if(p.waterHabit==='low'&&!med&&!minor)add('≈','飲み方を見直す','水分が少ないと感じる場合は、普段の飲み方を確認しましょう。必要な量は体調や気候で変わるため、無理に増やさず、持病がある場合は医療者の指示を優先してください。');
+    if(p.sleep==='4'||p.sleep==='5')add('☾','睡眠を優先する','寝る前のスマホや夜更かしを見直し、まずは休む時間を確保することから始めましょう。');
+    else add('☾','睡眠のリズムを維持','起きる時間を大きくずらさず、休息を取る習慣を続けましょう。');
+    const sugary=p.drinks.some(v=>['juice','latte','sports','energy','alcohol'].includes(v));
+    if(sugary||['daily','multiple'].includes(p.sweet))add('◉','飲み物は「置き換え」を選択肢に','甘い飲み物が多いと感じたら、一部を無糖の飲み物に変える方法があります。水分制限がある人は飲む量を変えず医師の指示を優先してください。');
+    else add('◉','いつもの飲み物の習慣を維持','無糖の飲み物を選ぶ習慣はそのままで大丈夫です。飲む量は体調や医師の指示に合わせましょう。');
+    if(p.foods.length){const foodText=[];if(p.foods.includes('snack'))foodText.push('お菓子は回数や種類を見直す');if(p.foods.includes('fried'))foodText.push('揚げ物は別の調理法も選ぶ');if(p.foods.includes('late'))foodText.push('夜食の時間を調整する');if(p.foods.includes('outside'))foodText.push('外食でも副菜を組み合わせる');add('○','食べ物は「できそうな時だけ」',foodText.join('、')+'などが選択肢です。主食や普段の食事量を一律に減らす必要はありません。')}
+    if(stop)add('!','体重を減らすことを目標にしない','現在の入力内容では、体重を減らすための具体的なカロリー制限・運動量・達成期限は表示しません。');
+    const routine=med||minor?['体調と医師の指示を確認','無理なく生活する','十分に休む','いつもの食事を楽しむ','体調の記録を見返す','疲れたら休養','来週の予定を調整']:p.active==='none'||p.walk<=10?['余裕があれば5分だけ歩く','座りっぱなしを区切る','5分の軽い活動を試す','休息と睡眠を優先','無理がなければ5分歩く','好きな活動を楽しむ','1週間をふり返る']:p.active==='little'||p.walk<=20?['いつもの運動を続ける','余裕があれば歩行を5分追加','飲み物の習慣を確認','休養をしっかり取る','いつもの運動を続ける','好きな活動を楽しむ','体調をふり返る']:['いつもの活動を続ける','体調に合わせて休養','運動の姿勢や負担を確認','普段の運動を続ける','睡眠を優先','楽しい活動を選ぶ','今週の疲れをふり返る'];
+    if(!med&&!minor&&(p.sleep==='4'||p.sleep==='5'))routine[3]='睡眠と休養を最優先に';
+    const names=['月','火','水','木','金','土','日'];
+    const smallGoal=pct(Math.min(p.goal,p.weight*.03));
+    let phase = stop?'減量なし（体調を優先）':p.goal===0?'体重維持':normal?'生活習慣の改善':`最初は約${smallGoal.toFixed(1)}kgを小さな区切りに`; 
+    const taskLabels=med||minor?['今日の体調を確認した','十分な休息を取った','いつもの食事を楽しめた']:['生活の中で体を動かした','飲み物を意識して選んだ','休息・睡眠を大切にした'];
+    return {p,bmi,goalBmi,goalWeight,minBmi,status,title,description,safety,stop,normal,minor,med,suggestions,routine,names,phase,taskLabels};
+  }
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function renderResult(p){const x=createPlan(p);tasks=x.taskLabels;
+    const bmiText=x.minor?'成人用の判定対象外':x.bmi<18.5?'低体重':x.bmi<25?'普通体重':x.bmi<30?'肥満（1度）':'肥満の範囲';
+    const goalText=x.stop||x.normal?'体調・健康を優先':x.phase;
+    const goalNote=x.stop?`希望の${p.goal}kg減量はこのデモでは案内しません。`:p.goal>0?`希望：-${p.goal}kg（${x.goalWeight.toFixed(1)}kg）。短期間での達成は保証できません。`:'減量を目的としない設定です。';
+    $('#results').innerHTML=`<div class="resulthead"><p class="kicker">YOUR PERSONAL PLAN</p><h2>${esc(x.title)}</h2><p>${esc(x.description)}</p>${x.stop?`<div class="risk" role="alert"><strong>安全に関するご案内</strong>${esc(x.safety)}</div>`:''}</div>
+      <div class="statrow"><div class="stat"><label>現在のBMI</label><strong class="num">${x.bmi.toFixed(1)}</strong><small>${esc(bmiText)}</small></div><div class="stat"><label>現在の体重</label><strong class="num">${p.weight.toFixed(1)}<span style="font-size:12px"> kg</span></strong><small>身長${p.height.toFixed(1)}cm</small></div><div class="stat"><label>プランの方向</label><strong style="font-size:13px;line-height:1.8">${esc(x.status)}</strong><small>${p.goal===0?'維持':`希望 -${p.goal}kg`}</small></div></div>
+      <div class="layout"><div><div class="card"><p class="kicker">PERSONALIZED ADVICE</p><h2>あなた向けの提案</h2><p class="sub">すべて実行する必要はありません。できそうなものを選んでください。</p><div class="goal-list">${x.suggestions.map(s=>`<div class="suggestion"><span class="symbol">${esc(s.icon)}</span><div><h3>${esc(s.title)}</h3><p>${esc(s.description)}</p></div></div>`).join('')}</div></div>
+      <div class="card"><p class="kicker">WEEKLY RHYTHM</p><h2>1週間のゆるいプラン</h2><p class="sub">曜日ごとに小さく意識する例です。実行できない日があっても問題ありません。</p><div class="planweek">${x.names.map((name,i)=>`<div class="plan-day"><b>${name}曜日</b><p>${esc(x.routine[i])}</p></div>`).join('')}</div></div></div>
+      <aside><div class="card"><p class="kicker">YOUR PACE</p><h2>今の目標</h2><p class="strong-note">${esc(goalText)}</p><p class="soft">${esc(goalNote)}</p><div class="note ${x.stop?'warning':''}"><strong>重要：</strong> 食事の量を変えずに必ず10kg減らせるわけではありません。体重変化は個人差があり、健康面の確認が必要です。</div><div class="actions"><button type="button" class="btn primary" id="editBtn">入力を変更</button><button type="button" class="btn ghost" id="printBtn">印刷する</button></div></div>
+      <div class="card"><p class="kicker">TODAY'S CHECK</p><h2>今日の小さなチェック</h2><p class="sub">毎日全部できなくても大丈夫。</p><div class="checklist" id="todayChecks"></div><p class="smalltip">チェックは日付ごとに、このブラウザへ保存されます。</p></div></aside></div>`;
+    $('#editBtn').addEventListener('click',()=>openTab('inputSection'));$('#printBtn').addEventListener('click',()=>window.print());renderChecks();
+  }
+  function renderChecks(){const place=$('#todayChecks');if(!place)return;const data=load(CHECKKEY,{}),day=today(),on=data[day]||[];place.innerHTML=tasks.map((t,i)=>`<label class="checkitem"><input type="checkbox" data-check="${i}" ${on.includes(i)?'checked':''}><span>${esc(t)}</span></label>`).join('');$$('input[data-check]',place).forEach(el=>el.addEventListener('change',()=>{const d=load(CHECKKEY,{}),day=today();d[day]=$$('input[data-check]:checked',place).map(x=>Number(x.dataset.check));store(CHECKKEY,d)}))}
+  $('#profileForm').addEventListener('submit',e=>{e.preventDefault();const p=readForm();if(!valid(p)){ $('#formStatus').textContent='年齢・身長・体重の入力を確認してください。';return}profile=p;store(KEY,p);renderResult(p);$('#recordWeight').value=p.weight;$('#formStatus').textContent='プランを作成しました。';openTab('resultSection')});
+  $('#resetBtn').addEventListener('click',()=>{if(!confirm('入力をサンプルに戻しますか？ 保存済みの体重記録はそのまま残ります。'))return;try{localStorage.removeItem(KEY)}catch(e){}$('#profileForm').reset();$('#formStatus').textContent='サンプルに戻しました。';profile=null;tasks=[];$('#results').innerHTML='<div class="empty"><h2>プランを作成してください</h2><p>入力後にプランが表示されます。</p></div>'});
+  function fmtDate(v){if(!/^\d{4}-\d{2}-\d{2}$/.test(v))return v;const [y,m,d]=v.split('-');return `${y}/${m}/${d}`}
+  function chart(){const target=$('#chart');if(records.length<2){target.innerHTML='<p class="soft" style="text-align:center">2件以上の記録で体重の推移を表示します。</p>';return}
+    const sorted=records.slice().sort((a,b)=>a.date.localeCompare(b.date)),min=Math.min(...sorted.map(x=>x.weight)),max=Math.max(...sorted.map(x=>x.weight)),pad=Math.max(0.8,(max-min)*.25),lo=min-pad,hi=max+pad,w=560,h=205,L=41,R=16,T=18,B=35;
+    const xs=i=>L+(w-L-R)*(i/(sorted.length-1)),ys=v=>T+(h-T-B)*(1-(v-lo)/(hi-lo));
+    const line=sorted.map((v,i)=>`${i===0?'M':'L'}${xs(i).toFixed(1)} ${ys(v.weight).toFixed(1)}`).join(' '),ticks=[0,.5,1].map(t=>{const v=lo+(hi-lo)*t,y=ys(v);return `<line x1="${L}" y1="${y}" x2="${w-R}" y2="${y}" stroke="#e0e9df" stroke-dasharray="4 4"/><text x="${L-7}" y="${y+4}" text-anchor="end" font-size="10" fill="#718779">${v.toFixed(1)}</text>`}).join('');
+    const dots=sorted.map((v,i)=>`<circle cx="${xs(i)}" cy="${ys(v.weight)}" r="4.2" fill="#2b835a"><title>${esc(fmtDate(v.date))} : ${v.weight.toFixed(1)}kg</title></circle>`).join('');
+    target.innerHTML=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${sorted.length}件の体重記録の折れ線グラフ">${ticks}<path d="${line}" fill="none" stroke="#2b835a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}<text x="${L}" y="${h-8}" font-size="11" fill="#74877b">${esc(fmtDate(sorted[0].date))}</text><text x="${w-R}" y="${h-8}" font-size="11" text-anchor="end" fill="#74877b">${esc(fmtDate(sorted.at(-1).date))}</text></svg>`}
+  function renderRecords(){records=records.filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&Number.isFinite(x.weight)&&x.weight>=25&&x.weight<=250).sort((a,b)=>b.date.localeCompare(a.date));chart();const list=$('#recordList');list.innerHTML=records.length?records.map(x=>`<div class="record-item"><span>${esc(fmtDate(x.date))}</span><span><b>${x.weight.toFixed(1)} kg</b><button data-delete="${x.date}" type="button" aria-label="${x.date}の記録を削除">削除</button></span></div>`).join(''):'<p class="soft">まだ記録はありません。</p>';
+    $$('[data-delete]',list).forEach(btn=>btn.addEventListener('click',()=>{records=records.filter(x=>x.date!==btn.dataset.delete);store(LOGKEY,records);renderRecords()}));}
+  $('#recordForm').addEventListener('submit',e=>{e.preventDefault();const date=$('#recordDate').value,v=Number($('#recordWeight').value);if(!date||!Number.isFinite(v)||v<25||v>250){alert('日付と体重を確認してください。');return}records=records.filter(x=>x.date!==date);records.push({date,weight:v});store(LOGKEY,records);renderRecords()});
+  $('#clearRecordsBtn').addEventListener('click',()=>{if(!confirm('すべての体重記録を削除しますか？ 元には戻せません。'))return;records=[];store(LOGKEY,[]);renderRecords()});
+  $('#exportBtn').addEventListener('click',()=>{const contents=JSON.stringify({exportedAt:new Date().toISOString(),records},null,2),blob=new Blob([contents],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='kurashi-fit-records.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),500)});
+  $('#recordDate').value=today();records=load(LOGKEY,[]);if(!Array.isArray(records))records=[];renderRecords();profile=load(KEY,null);if(profile&&valid(profile)){fillForm(profile);renderResult(profile);$('#recordWeight').value=profile.weight}
+})();
+</script>
+</body>
+</html>
